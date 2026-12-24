@@ -1,0 +1,2149 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f554d">
+<title>mojiokoshi v0.2</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<style>
+:root {
+  --bg: #f4f5f2;
+  --surface: #ffffff;
+  --surface-alt: #f8faf9;
+  --text: #26302c;
+  --muted: #66736d;
+  --line: #dce2de;
+  --line-strong: #cbd5d0;
+  --accent: #3d6b61;
+  --accent-dark: #2f554d;
+  --accent-soft: #e8f0ed;
+  --accent-border: #c9dad4;
+  --warn: #b54708;
+  --warn-soft: #fffbeb;
+  --warn-border: #f59e0b;
+  --danger: #b42318;
+  --danger-dark: #912018;
+  --danger-soft: #fef3f2;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter", "Segoe UI", "Yu Gothic UI", "Meiryo", sans-serif;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+button, select, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-thumb { background: #c5d0cb; border-radius: 999px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* Header */
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+.topbar-inner {
+  max-width: 1460px;
+  margin: 0 auto;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand-logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--accent);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+.brand-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.brand h1 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--accent-dark);
+  letter-spacing: 0.03em;
+}
+.ver-pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  border: 1px solid var(--accent-border);
+}
+.brand-sub {
+  margin: 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  border: 1px solid var(--accent-border);
+}
+.dot-live {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10b981;
+}
+
+/* 3-Pane Studio Grid */
+.workspace {
+  flex: 1;
+  max-width: 1460px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 14px 16px 24px;
+  display: grid;
+  grid-template-columns: 310px minmax(0, 1fr) 320px;
+  gap: 14px;
+  align-items: start;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(38, 48, 44, 0.04);
+  padding: 14px;
+}
+.pane-left, .pane-center, .pane-right {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.section-title {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--accent-dark);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pill-muted {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #eef2f0;
+  color: var(--muted);
+}
+
+/* Inputs & Buttons */
+.input, .select {
+  width: 100%;
+  padding: 7px 10px;
+  font-size: 12.5px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--text);
+}
+.input:focus, .select:focus, textarea:focus {
+  outline: 2px solid rgba(61, 107, 97, 0.22);
+  border-color: var(--accent);
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+}
+.btn:disabled { opacity: 0.52; cursor: not-allowed; }
+.btn-sage { background: var(--accent); color: #fff; }
+.btn-sage:hover:not(:disabled) { background: var(--accent-dark); }
+.btn-soft { background: var(--accent-soft); color: var(--accent-dark); border-color: var(--accent-border); }
+.btn-soft:hover:not(:disabled) { background: #dce9e4; }
+.btn-outline { background: var(--surface-alt); color: var(--text); border-color: var(--line); }
+.btn-outline:hover:not(:disabled) { background: var(--accent-soft); border-color: var(--accent-border); }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-danger:hover:not(:disabled) { background: var(--danger-dark); }
+.btn-warn-active { background: var(--warn-soft); color: #92400e; border-color: var(--warn-border); }
+.btn-full { width: 100%; padding: 10px 14px; font-size: 13px; border-radius: 10px; }
+
+/* Left Pane: Folders & Explorer */
+.folder-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.folder-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 9px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 500;
+  background: var(--surface-alt);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+.folder-btn.active {
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  border-color: var(--accent-border);
+  font-weight: 700;
+}
+.explorer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 410px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+.item-card {
+  width: 100%;
+  text-align: left;
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: background 0.12s, border-color 0.12s;
+}
+.item-card:hover { background: var(--surface-alt); }
+.item-card.selected {
+  background: rgba(232, 240, 237, 0.72);
+  border-color: var(--accent);
+}
+.item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.item-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+.badge-done { background: var(--accent-soft); color: var(--accent-dark); }
+.badge-running { background: #fef3c7; color: #92400e; }
+.badge-queued { background: #eef2f0; color: var(--muted); }
+.badge-error { background: var(--danger-soft); color: var(--danger); }
+.item-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--muted);
+  gap: 6px;
+}
+.item-snippet {
+  font-size: 11px;
+  color: var(--accent-dark);
+  background: rgba(255, 255, 255, 0.75);
+  border-radius: 6px;
+  padding: 2px 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.item-diff-tag {
+  font-size: 10.5px;
+  color: var(--warn);
+  font-weight: 600;
+}
+
+.dropzone {
+  border: 2px dashed #b9c7c1;
+  border-radius: 10px;
+  padding: 12px 10px;
+  text-align: center;
+  background: #fbfcfb;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.dropzone:hover, .dropzone.dragover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.dropzone-title { margin: 0; font-size: 12px; font-weight: 700; color: var(--accent-dark); }
+.dropzone-hint { margin: 2px 0 0; font-size: 11px; color: var(--muted); }
+
+.watch-box {
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.watch-title { font-size: 12px; font-weight: 700; color: var(--text); }
+.watch-sub { font-size: 10.5px; color: var(--muted); }
+.toggle-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  border: 0;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.toggle-pill.on { background: var(--accent); color: #fff; }
+.toggle-pill.off { background: #e2e8e5; color: var(--muted); }
+
+/* Center Pane: Header, Player, Segments */
+.center-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.active-title {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--text);
+  word-break: break-all;
+}
+.active-meta {
+  margin: 3px 0 0;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.action-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.player-box {
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 11px 12px;
+}
+.player-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.play-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.play-circle {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--accent);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.play-circle:hover:not(:disabled) { background: var(--accent-dark); }
+.play-circle:disabled { opacity: 0.45; cursor: not-allowed; }
+.time-readout {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12px;
+  font-weight: 700;
+}
+.speed-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+}
+.speed-btn {
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.speed-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.wave-wrap {
+  position: relative;
+  height: 64px;
+  width: 100%;
+  cursor: pointer;
+}
+#waveform-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 8px;
+}
+.player-hint {
+  margin: 6px 0 0;
+  font-size: 11px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Progress Banner */
+.job-banner {
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.job-banner-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-dark);
+  margin-bottom: 6px;
+  gap: 8px;
+}
+.progress-track {
+  height: 9px;
+  background: #fff;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--accent-border);
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  transition: width 0.25s ease;
+}
+.job-stream {
+  margin: 7px 0 0;
+  font-size: 11.5px;
+  font-family: ui-monospace, Consolas, monospace;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 5px 8px;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Segments */
+.seg-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.segments-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 480px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+.seg-row {
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.seg-row.active {
+  background: var(--accent-soft);
+  border-left: 4px solid var(--accent);
+}
+.seg-row.diff {
+  background: var(--warn-soft);
+  border-left: 4px solid var(--warn-border);
+}
+.seg-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.seg-seek {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--accent-dark);
+}
+.seg-seek:hover { text-decoration: underline; }
+.seg-diff-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #fde68a;
+  color: #78350f;
+}
+.seg-textarea {
+  width: 100%;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.8);
+  border-radius: 7px;
+  padding: 6px 8px;
+  font-size: 13px;
+  line-height: 1.55;
+  resize: vertical;
+  min-height: 48px;
+}
+.seg-textarea:focus {
+  background: #fff;
+  border-color: var(--accent);
+}
+.seg-alt-box {
+  background: #fff;
+  border: 1px solid #fcd34d;
+  border-radius: 8px;
+  padding: 7px 9px;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.btn-adopt {
+  background: #d97706;
+  color: #fff;
+  border: 0;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.btn-adopt:hover { background: #b45309; }
+
+/* Export Drawer */
+.export-drawer {
+  background: var(--surface-alt);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  padding: 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.export-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.export-ta {
+  width: 100%;
+  min-height: 140px;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 11.5px;
+  padding: 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: #fff;
+}
+
+/* Right Pane: Recorder & Model Settings */
+.rec-src-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.recsrc-btn {
+  padding: 6px 8px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: var(--surface-alt);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+.recsrc-btn.active {
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  border-color: var(--accent-border);
+}
+.meter-bars {
+  height: 36px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 4px 8px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.meter-bar {
+  flex: 1;
+  height: 18%;
+  background: var(--line-strong);
+  border-radius: 999px;
+  transition: height 0.08s linear, background-color 0.12s;
+}
+.quick-models {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+.qmodel-btn {
+  padding: 6px 4px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  background: var(--surface-alt);
+  color: var(--muted);
+  border: 1px solid var(--line);
+  text-align: center;
+}
+.qmodel-btn.active {
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  border-color: var(--accent-border);
+  font-weight: 700;
+}
+.field-label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #3c4944;
+}
+.two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.metric-box {
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 11.5px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.metric-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+.empty-state {
+  text-align: center;
+  padding: 36px 16px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  right: 16px;
+  bottom: 20px;
+  z-index: 60;
+  max-width: 360px;
+  background: var(--text);
+  color: #fff;
+  font-size: 12.5px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+}
+
+/* Mobile Bottom Nav (Hidden on desktop >= 1024px) */
+.mobile-nav {
+  display: none;
+}
+@media (max-width: 1023px) {
+  .workspace {
+    grid-template-columns: 1fr;
+    padding: 10px 10px 76px;
+  }
+  .brand-sub, .status-pill { display: none; }
+  .pane-left, .pane-center, .pane-right { display: none; }
+  body[data-mobtab="files"] .pane-left { display: flex; }
+  body[data-mobtab="text"] .pane-center { display: flex; }
+  body[data-mobtab="rec"] .pane-right { display: flex; }
+  .mobile-nav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    background: #fff;
+    border-top: 1px solid var(--line);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .mob-tab-btn {
+    border: 0;
+    background: transparent;
+    padding: 9px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .mob-tab-btn.active {
+    color: var(--accent-dark);
+    background: rgba(232, 240, 237, 0.65);
+    font-weight: 700;
+  }
+  .toast { bottom: 72px; right: 10px; left: 10px; max-width: none; }
+}
+</style>
+</head>
+<body data-mobtab="rec">
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-logo">文</div>
+      <div>
+        <div class="brand-title-row">
+          <h1>mojiokoshi</h1>
+          <span class="ver-pill">v0.2</span>
+        </div>
+        <p class="brand-sub">手元のPCだけで処理 ・ 6エンジン16モデル ・ Opus 32kbps スマート音声保存</p>
+      </div>
+    </div>
+    <span class="status-pill">
+      <span class="dot-live"></span>
+      ローカル稼働中 / 10MBチャンク送信・PWA対応
+    </span>
+  </div>
+</header>
+
+<main class="workspace">
+  <!-- LEFT PANE: File Explorer & Watch Folder -->
+  <section class="pane-left card">
+    <div class="section-head">
+      <h2 class="section-title">ファイル一覧</h2>
+      <span id="file-count-badge" class="pill-muted">0件</span>
+    </div>
+
+    <input id="search-input" class="input" type="search" placeholder="ファイル名・本文を横断検索...">
+
+    <div class="folder-grid" id="folder-list">
+      <button type="button" data-folder="all" class="folder-btn active"><span>すべて</span><span id="cnt-all">0</span></button>
+      <button type="button" data-folder="meetings" class="folder-btn"><span>会議・面談</span><span id="cnt-meetings">0</span></button>
+      <button type="button" data-folder="videos" class="folder-btn"><span>動画素材</span><span id="cnt-videos">0</span></button>
+      <button type="button" data-folder="mobile_inbox" class="folder-btn"><span>スマホ・監視</span><span id="cnt-mobile">0</span></button>
+    </div>
+
+    <div id="explorer-items" class="explorer-list">
+      <div class="empty-state">読み込み中...</div>
+    </div>
+
+    <div id="dropzone" class="dropzone" role="button" tabindex="0">
+      <p class="dropzone-title">+ 音声・動画を追加（10MBチャンク対応）</p>
+      <p class="dropzone-hint">WAV/動画はOpus 32kbps圧縮、AAC/M4A/MP3は無変換保存</p>
+      <input id="file-input" type="file" accept="audio/*,video/*,.aac,.m4a,.mp3,.wav,.flac,.ogg,.opus,.wma,.mp4,.mov,.mkv,.webm,.avi" hidden>
+    </div>
+
+    <div class="watch-box">
+      <div>
+        <div class="watch-title">watch_inbox/ 自動監視</div>
+        <div class="watch-sub" id="watch-sub-text">投入ファイルを自動で文字起こし</div>
+      </div>
+      <button type="button" id="watch-toggle-btn" class="toggle-pill off">停止中</button>
+    </div>
+  </section>
+
+  <!-- CENTER PANE: Waveform Player & Inline Editor -->
+  <section class="pane-center card">
+    <div class="center-header">
+      <div style="min-width: 0; flex: 1;">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <h2 id="active-filename" class="active-title">ファイルを選択してください</h2>
+          <span id="active-status-badge" class="badge badge-queued" hidden>待機</span>
+        </div>
+        <p id="active-meta" class="active-meta">左の一覧から選択するか、右パネルで録音・ファイル追加してください。</p>
+      </div>
+      <div class="action-row">
+        <select id="active-folder-select" class="select" style="width:auto; padding:5px 8px; font-size:11.5px;" title="フォルダ分類" disabled>
+          <option value="meetings">会議・面談</option>
+          <option value="videos">動画素材</option>
+          <option value="mobile_inbox">スマホ・監視</option>
+        </select>
+        <button type="button" id="compare-btn" class="btn btn-outline" disabled>2モデル照合</button>
+        <button type="button" id="export-open-btn" class="btn btn-soft" disabled>TXT / SRT / MD</button>
+        <button type="button" id="delete-item-btn" class="btn btn-outline" style="color:var(--danger);" disabled title="このアイテムを削除">削除</button>
+      </div>
+    </div>
+
+    <!-- Real Audio + Waveform Seek Player -->
+    <div class="player-box">
+      <audio id="audio-player" preload="metadata" hidden></audio>
+      <div class="player-controls">
+        <div class="play-left">
+          <button type="button" id="play-btn" class="play-circle" disabled aria-label="再生・一時停止">▶</button>
+          <span id="time-readout" class="time-readout">00:00.0 / 00:00.0</span>
+        </div>
+        <div class="speed-group">
+          <span style="color:var(--muted);">速度:</span>
+          <button type="button" data-speed="1" class="speed-btn active">1.0x</button>
+          <button type="button" data-speed="1.5" class="speed-btn">1.5x</button>
+          <button type="button" data-speed="2" class="speed-btn">2.0x</button>
+        </div>
+      </div>
+      <div class="wave-wrap" title="クリックで任意の位置へシーク再生">
+        <canvas id="waveform-canvas"></canvas>
+      </div>
+      <div class="player-hint">
+        <span>波形または行のタイムスタンプをクリックすると該当秒数から再生します。</span>
+        <span id="diff-count-hint" style="color:var(--warn); font-weight:700;" hidden></span>
+      </div>
+    </div>
+
+    <!-- Live Job Progress Banner -->
+    <div id="live-job-banner" class="job-banner" hidden>
+      <div class="job-banner-top">
+        <span id="job-stage-label">処理中...</span>
+        <span id="job-elapsed-label">0.0% / 経過 0.0秒</span>
+      </div>
+      <div class="progress-track">
+        <div id="job-progress-bar" class="progress-fill"></div>
+      </div>
+      <p id="job-stream-text" class="job-stream">待機中...</p>
+    </div>
+
+    <!-- Segment Save Bar -->
+    <div class="seg-toolbar" id="seg-toolbar" hidden>
+      <span id="save-state-label">編集内容は自動保存されます</span>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button type="button" id="diff-highlight-btn" class="btn btn-outline" style="padding:4px 9px; font-size:11px;" hidden>差分ハイライト: OFF</button>
+        <button type="button" id="save-segments-btn" class="btn btn-soft" style="padding:4px 10px; font-size:11px;">今すぐ保存</button>
+      </div>
+    </div>
+
+    <!-- Segments Container -->
+    <div id="segments-container" class="segments-list">
+      <div class="empty-state">文字起こし済みのアイテムを選ぶと、ここにタイムスタンプ付きテキストが表示されます。</div>
+    </div>
+
+    <!-- Export Preview Drawer -->
+    <div id="export-drawer" class="export-drawer" hidden>
+      <div class="export-head">
+        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+          <button type="button" data-fmt="md" class="btn btn-sage fmt-btn">Obsidian (.md)</button>
+          <button type="button" data-fmt="txt" class="btn btn-outline fmt-btn">本文 (.txt)</button>
+          <button type="button" data-fmt="srt" class="btn btn-outline fmt-btn">字幕 (.srt)</button>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" id="copy-export-btn" class="btn btn-soft">コピー</button>
+          <a id="dl-export-link" class="btn btn-sage" href="#" download>保存</a>
+          <a id="dl-audio-link" class="btn btn-outline" href="#" download>音声保存</a>
+          <button type="button" id="close-export-btn" class="btn btn-outline">閉じる</button>
+        </div>
+      </div>
+      <textarea id="export-textarea" class="export-ta" readonly></textarea>
+    </div>
+  </section>
+
+  <!-- RIGHT PANE: Recording & Model Settings -->
+  <section class="pane-right">
+    <!-- Recording Card -->
+    <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+      <div class="section-head">
+        <h2 class="section-title">その場で録音 (Opus 32kbps)</h2>
+        <span id="rec-timer" class="time-readout" style="color:var(--muted);">00:00</span>
+      </div>
+
+      <div class="rec-src-grid">
+        <button type="button" data-recsrc="mic" class="recsrc-btn active">マイク入力</button>
+        <button type="button" data-recsrc="loopback" class="recsrc-btn">PC内部音 (共有)</button>
+      </div>
+
+      <div id="rec-meter-bars" class="meter-bars"></div>
+
+      <button type="button" id="rec-toggle-btn" class="btn btn-danger btn-full">
+        <span id="rec-btn-label">録音を開始 (Opus 32kbps)</span>
+      </button>
+      <p style="margin:0; font-size:11px; color:var(--muted);">停止すると自動アップロードされ、選択モデルで即座に文字起こしが始まります。</p>
+    </div>
+
+    <!-- Model & Dictionary Card -->
+    <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+      <h2 class="section-title">推論モデル・デバイス設定</h2>
+
+      <div class="quick-models">
+        <button type="button" data-quickmodel="cohere-transcribe-2.0" class="qmodel-btn">精度1位<br>Cohere 2.0</button>
+        <button type="button" data-quickmodel="haas-ja-v1.5" class="qmodel-btn active">爆速41倍<br>Haas v1.5</button>
+        <button type="button" data-quickmodel="whisper-large-v3-turbo-vulkan" class="qmodel-btn">用語指定<br>Turbo Vk</button>
+      </div>
+
+      <label class="field-label">
+        全16モデル選択
+        <select id="model-select" class="select"></select>
+      </label>
+
+      <div id="model-metric-card" class="metric-box"></div>
+
+      <div class="two-col">
+        <label class="field-label">
+          実行デバイス
+          <select id="device-select" class="select">
+            <option value="auto" selected>自動 (GPU優先)</option>
+            <option value="gpu">GPU (Vulkan)</option>
+            <option value="cpu">CPUのみ</option>
+          </select>
+        </label>
+        <label class="field-label">
+          言語
+          <select id="lang-select" class="select">
+            <option value="ja" selected>日本語 (ja)</option>
+            <option value="auto">自動判定</option>
+            <option value="en">英語 (en)</option>
+          </select>
+        </label>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:5px;">
+        <div class="section-head">
+          <label for="hotwords-input" style="font-size:11.5px; font-weight:700; color:#3c4944;">用語辞書・hotwords</label>
+          <select id="dict-preset-select" class="select" style="width:auto; padding:3px 6px; font-size:11px;">
+            <option value="none">辞書: 指定なし</option>
+            <option value="sustena">辞書: サステナ・ISO</option>
+            <option value="stocks">辞書: 日本株・決算</option>
+            <option value="yomimimi">辞書: よみ×みみ</option>
+          </select>
+        </div>
+        <input id="hotwords-input" class="input" type="text" placeholder="例: Scope1 非化石証書 ISO14064">
+        <p style="margin:0; font-size:10.5px; color:var(--muted);">※ Whisper系は推論ヒント注入＋全モデル共通で出力後の辞書表記置換を適用</p>
+      </div>
+
+      <button type="button" id="retranscribe-btn" class="btn btn-sage btn-full" disabled>
+        選択ファイルをこの設定で再実行
+      </button>
+    </div>
+  </section>
+</main>
+
+<!-- Mobile Bottom Navigation -->
+<nav class="mobile-nav" aria-label="モバイルナビゲーション">
+  <button type="button" data-mobtab="rec" class="mob-tab-btn active"><span>🎙</span><span>録音・設定</span></button>
+  <button type="button" data-mobtab="files" class="mob-tab-btn"><span>📁</span><span>ファイル</span></button>
+  <button type="button" data-mobtab="text" class="mob-tab-btn"><span>📝</span><span>テキスト確認</span></button>
+</nav>
+
+<div id="toast-box" class="toast" hidden></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const CHUNK_SIZE = 10 * 1024 * 1024; // 10MB (Cloudflare Tunnel 100MB上限回避)
+  const MAX_DECODE_AUDIO_BYTES = 15 * 1024 * 1024; // 過去データで波形デコードする上限(15MB)
+  const DICT_HOTWORDS = {
+    sustena: 'Scope1 Scope2 非化石証書 温対法 ISO14064 GHGプロトコル',
+    stocks: 'TDnet 適時開示 四半期決算 営業利益率 自社株買い TOB',
+    yomimimi: 'よみ みみ 株投資ノート 押し目買い 信用倍率',
+    none: ''
+  };
+
+  const state = {
+    models: [],
+    defaultModel: 'haas-ja-v1.5',
+    items: [],
+    counts: { all: 0, meetings: 0, videos: 0, mobile_inbox: 0 },
+    folder: 'all',
+    search: '',
+    selectedId: null,
+    selectedItem: null,
+    activeSegIdx: -1,
+    diffMode: false,
+    exportFmt: 'md',
+    waveformPeaks: null,
+    saveTimer: null,
+    pollTimer: null,
+    activeJobId: null,
+    watchActive: false,
+    recorder: {
+      active: false,
+      source: 'mic',
+      mediaRecorder: null,
+      stream: null,
+      chunks: [],
+      sec: 0,
+      timerId: null,
+      audioCtx: null,
+      analyser: null,
+      rafId: null
+    }
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const audioEl = $('audio-player');
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const box = $('toast-box');
+    box.textContent = msg;
+    box.hidden = false;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { box.hidden = true; }, 3000);
+  }
+
+  function fmtClock(sec, withTenths = false) {
+    const s = Math.max(0, Number(sec) || 0);
+    const totalTenths = Math.round(s * 10);
+    const totalSec = Math.floor(totalTenths / 10);
+    const tenths = totalTenths % 10;
+    const m = Math.floor(totalSec / 60);
+    const rem = totalSec % 60;
+    const base = String(m).padStart(2, '0') + ':' + String(rem).padStart(2, '0');
+    return withTenths ? base + '.' + tenths : base;
+  }
+
+  function fmtSrtTime(sec) {
+    const ms = Math.round(Math.max(0, Number(sec) || 0) * 1000);
+    const h = Math.floor(ms / 3600000);
+    const m = Math.floor((ms % 3600000) / 60000);
+    const s = Math.floor((ms % 60000) / 1000);
+    const rem = ms % 1000;
+    return [h, m, s].map(v => String(v).padStart(2, '0')).join(':') + ',' + String(rem).padStart(3, '0');
+  }
+
+  function fmtBytes(bytes) {
+    const n = Number(bytes) || 0;
+    if (n <= 0) return '0 B';
+    if (n < 1024) return n + ' B';
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+    return (n / (1024 * 1024)).toFixed(2) + ' MB';
+  }
+
+  function statusLabel(st) {
+    return { done: '完了', running: '処理中', queued: '待機中', error: 'エラー' }[st] || st || '';
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  async function apiFetch(url, options = {}) {
+    const opts = Object.assign({}, options);
+    const method = String(opts.method || 'GET').toUpperCase();
+    if (['POST', 'PATCH', 'DELETE', 'PUT'].includes(method)) {
+      const headers = new Headers(opts.headers || {});
+      if (!headers.has('X-Mojiokoshi-Client')) {
+        headers.set('X-Mojiokoshi-Client', '1');
+      }
+      opts.headers = headers;
+    }
+    const res = await fetch(url, opts);
+    if (res.status === 401) {
+      window.location.reload();
+    }
+    return res;
+  }
+
+  async function apiError(res) {
+    try {
+      const data = await res.json();
+      if (data && typeof data.detail === 'string') return data.detail;
+    } catch (_) {}
+    return 'HTTP ' + res.status;
+  }
+
+  function setMobTab(tab) {
+    document.body.setAttribute('data-mobtab', tab);
+    document.querySelectorAll('.mob-tab-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-mobtab') === tab);
+    });
+    if (tab === 'text') setTimeout(drawWaveform, 30);
+  }
+
+  // ---- Models ----
+  async function loadModels() {
+    const res = await apiFetch('/api/models', { cache: 'no-store' });
+    if (!res.ok) return;
+    const data = await res.json();
+    state.models = data.models || [];
+    state.defaultModel = data.default || 'haas-ja-v1.5';
+    const sel = $('model-select');
+    sel.innerHTML = '';
+    state.models.forEach(m => {
+      const opt = document.createElement('option');
+      opt.value = m.id;
+      opt.textContent = (m.pinned ? '★ ' : '') + m.label;
+      if (m.id === state.defaultModel) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    renderModelMetrics();
+  }
+
+  function renderModelMetrics() {
+    const id = $('model-select').value;
+    const m = state.models.find(x => x.id === id) || state.models[0];
+    if (!m) return;
+    document.querySelectorAll('.qmodel-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-quickmodel') === id);
+    });
+    $('model-metric-card').innerHTML = `
+      <div class="metric-row"><span style="color:var(--muted);">エンジン</span><strong>${escapeHtml(m.backend)}</strong></div>
+      <div class="metric-row"><span style="color:var(--muted);">実録CER / 推定速度</span><strong>${escapeHtml(m.cer)} / ${escapeHtml(m.rtf)}x</strong></div>
+      <div class="metric-row"><span style="color:var(--muted);">用語対応</span><strong>${escapeHtml(m.hotwords)}</strong></div>
+      <div style="color:var(--muted); margin-top:2px;">${escapeHtml(m.note || '')}</div>
+    `;
+  }
+
+  // ---- Items Explorer ----
+  async function loadItems(autoSelectFirst = false) {
+    const params = new URLSearchParams();
+    if (state.search.trim()) params.set('q', state.search.trim());
+    if (state.folder && state.folder !== 'all') params.set('folder', state.folder);
+    const res = await apiFetch('/api/items?' + params.toString(), { cache: 'no-store' });
+    if (!res.ok) return;
+    const data = await res.json();
+    state.items = data.items || [];
+    state.counts = data.counts || { all: 0, meetings: 0, videos: 0, mobile_inbox: 0 };
+    renderExplorer();
+
+    if (autoSelectFirst && !state.selectedId && state.items.length > 0) {
+      selectItem(state.items[0].id);
+    }
+  }
+
+  function renderExplorer() {
+    $('cnt-all').textContent = state.counts.all || 0;
+    $('cnt-meetings').textContent = state.counts.meetings || 0;
+    $('cnt-videos').textContent = state.counts.videos || 0;
+    $('cnt-mobile').textContent = state.counts.mobile_inbox || 0;
+    $('file-count-badge').textContent = state.items.length + '件';
+
+    const wrap = $('explorer-items');
+    wrap.innerHTML = '';
+    if (state.items.length === 0) {
+      wrap.innerHTML = '<div class="empty-state">該当するファイルがありません</div>';
+      return;
+    }
+
+    state.items.forEach(item => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'item-card' + (item.id === state.selectedId ? ' selected' : '');
+      const top = document.createElement('div');
+      top.className = 'item-top';
+      const nameSpan = document.createElement('span');
+      nameSpan.className = 'item-name';
+      nameSpan.textContent = item.title || item.id;
+      const badgeSpan = document.createElement('span');
+      const safeStatus = ['done', 'running', 'queued', 'error'].includes(item.status) ? item.status : 'queued';
+      badgeSpan.className = 'badge badge-' + safeStatus;
+      badgeSpan.textContent = statusLabel(item.status);
+      top.appendChild(nameSpan);
+      top.appendChild(badgeSpan);
+
+      const metaDiv = document.createElement('div');
+      metaDiv.className = 'item-meta';
+      const modelSpan = document.createElement('span');
+      modelSpan.textContent = `${item.model || ''} (${fmtBytes(item.audio_size_bytes)})`;
+      const durSpan = document.createElement('span');
+      durSpan.textContent = fmtClock(item.duration);
+      metaDiv.appendChild(modelSpan);
+      metaDiv.appendChild(durSpan);
+
+      btn.appendChild(top);
+      btn.appendChild(metaDiv);
+      if (item.diff_count > 0) {
+        const d = document.createElement('div');
+        d.className = 'item-diff-tag';
+        d.textContent = `照合差分候補 ${item.diff_count}件`;
+        btn.appendChild(d);
+      }
+      if (item.matched_snippet) {
+        const sn = document.createElement('div');
+        sn.className = 'item-snippet';
+        sn.textContent = item.matched_snippet;
+        btn.appendChild(sn);
+      }
+      btn.addEventListener('click', () => {
+        selectItem(item.id);
+        if (window.innerWidth < 1024) setMobTab('text');
+      });
+      wrap.appendChild(btn);
+    });
+  }
+
+  async function selectItem(itemId) {
+    state.selectedId = itemId;
+    state.activeSegIdx = -1;
+    state.waveformPeaks = null;
+    audioEl.pause();
+    renderExplorer();
+
+    const res = await apiFetch('/api/items/' + encodeURIComponent(itemId), { cache: 'no-store' });
+    if (!res.ok) {
+      showToast('アイテムの読み込みに失敗しました');
+      return;
+    }
+    const item = await res.json();
+    state.selectedItem = item;
+    const hasDiff = (item.segments || []).some(s => s.alt_text);
+    state.diffMode = hasDiff;
+
+    if (item.audio_file) {
+      const audioUrl = '/api/items/' + encodeURIComponent(item.id) + '/audio?v=' + encodeURIComponent(item.elapsed || 0);
+      audioEl.src = audioUrl;
+      audioEl.load();
+      if (Array.isArray(item.peaks) && item.peaks.length > 0) {
+        state.waveformPeaks = Float32Array.from(item.peaks);
+      } else if (Number(item.audio_size_bytes || 0) <= MAX_DECODE_AUDIO_BYTES) {
+        decodeWaveform(audioUrl);
+      } else {
+        state.waveformPeaks = null;
+      }
+    } else {
+      audioEl.removeAttribute('src');
+    }
+
+    renderCenter();
+    if (item.job_id && (item.status === 'queued' || item.status === 'running')) {
+      startJobPolling(item.job_id, item.id);
+    }
+  }
+
+  async function decodeWaveform(url) {
+    try {
+      const resp = await apiFetch(url);
+      if (!resp.ok) return;
+      const arr = await resp.arrayBuffer();
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = new Ctx();
+      const decoded = await ctx.decodeAudioData(arr);
+      const ch = decoded.getChannelData(0);
+      const buckets = 160;
+      const step = Math.max(1, Math.floor(ch.length / buckets));
+      const peaks = new Float32Array(buckets);
+      let maxPeak = 0.01;
+      for (let i = 0; i < buckets; i++) {
+        let peak = 0;
+        const start = i * step;
+        const end = Math.min(ch.length, start + step);
+        for (let j = start; j < end; j += Math.max(1, Math.floor(step / 64))) {
+          const v = Math.abs(ch[j]);
+          if (v > peak) peak = v;
+        }
+        peaks[i] = peak;
+        if (peak > maxPeak) maxPeak = peak;
+      }
+      for (let i = 0; i < buckets; i++) peaks[i] = peaks[i] / maxPeak;
+      state.waveformPeaks = peaks;
+      ctx.close().catch(() => {});
+      drawWaveform();
+    } catch (_) {
+      state.waveformPeaks = null;
+      drawWaveform();
+    }
+  }
+
+  function drawWaveform() {
+    const canvas = $('waveform-canvas');
+    if (!canvas) return;
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const w = Math.max(240, Math.floor(rect.width || 480));
+    const h = 64;
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, w, h);
+
+    const item = state.selectedItem;
+    const dur = Math.max(0.1, Number(audioEl.duration) || Number(item && item.duration) || 1);
+    const cur = Math.max(0, Number(audioEl.currentTime) || 0);
+    const ratio = Math.max(0, Math.min(1, cur / dur));
+
+    const barCount = Math.floor(w / 6);
+    const peaks = state.waveformPeaks;
+    for (let i = 0; i < barCount; i++) {
+      let amp = 0.2;
+      if (peaks && peaks.length > 0) {
+        const pIdx = Math.min(peaks.length - 1, Math.floor((i / barCount) * peaks.length));
+        amp = 0.14 + 0.82 * peaks[pIdx];
+      } else {
+        amp = 0.18 + 0.35 * Math.abs(Math.sin(i * 0.31));
+      }
+      const bh = Math.max(5, Math.floor(amp * (h - 10)));
+      const x = i * 6 + 2;
+      const y = Math.floor((h - bh) / 2);
+      ctx.fillStyle = (i / barCount) <= ratio ? '#3d6b61' : '#cbd5d0';
+      ctx.fillRect(x, y, 3.5, bh);
+    }
+
+    const px = Math.floor(ratio * (w - 4)) + 2;
+    ctx.strokeStyle = '#b42318';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(px, 2);
+    ctx.lineTo(px, h - 2);
+    ctx.stroke();
+  }
+
+  function renderCenter() {
+    const item = state.selectedItem;
+    const hasItem = !!item;
+    $('active-folder-select').disabled = !hasItem;
+    $('compare-btn').disabled = !hasItem || !item.audio_file || item.status !== 'done';
+    $('export-open-btn').disabled = !hasItem;
+    $('delete-item-btn').disabled = !hasItem || item.status === 'running' || item.status === 'queued';
+    $('retranscribe-btn').disabled = !hasItem || !item.audio_file;
+    $('play-btn').disabled = !hasItem || !item.audio_file;
+
+    if (!hasItem) {
+      $('active-filename').textContent = 'ファイルを選択してください';
+      $('active-status-badge').hidden = true;
+      $('active-meta').textContent = '左の一覧から選択するか、右パネルで録音・ファイル追加してください。';
+      $('seg-toolbar').hidden = true;
+      $('segments-container').innerHTML = '<div class="empty-state">アイテムが選択されていません。</div>';
+      drawWaveform();
+      return;
+    }
+
+    $('active-filename').textContent = item.title || item.id;
+    const st = $('active-status-badge');
+    st.hidden = false;
+    st.textContent = statusLabel(item.status);
+    st.className = 'badge badge-' + (item.status || 'queued');
+
+    const rtfStr = item.elapsed > 0 && item.duration > 0 ? (item.duration / item.elapsed).toFixed(1) + 'x' : '—';
+    $('active-meta').textContent =
+      `モデル: ${item.model} (${String(item.device || 'auto').toUpperCase()}) ・ 長さ ${fmtClock(item.duration)} ・ 処理 ${item.elapsed || 0}秒 (${rtfStr}) ・ 音声 ${item.audio_file || 'なし'} (${fmtBytes(item.audio_size_bytes)})`;
+
+    const folderSel = $('active-folder-select');
+    if (['meetings', 'videos', 'mobile_inbox'].includes(item.folder)) {
+      folderSel.value = item.folder;
+    }
+
+    const dur = Number(audioEl.duration) || Number(item.duration) || 0;
+    $('time-readout').textContent = `${fmtClock(audioEl.currentTime || 0, true)} / ${fmtClock(dur, true)}`;
+
+    const segments = item.segments || [];
+    const diffCount = segments.filter(s => s.alt_text).length;
+    const diffHint = $('diff-count-hint');
+    const diffBtn = $('diff-highlight-btn');
+    if (diffCount > 0) {
+      diffHint.textContent = `2モデル照合 差分候補: ${diffCount}件`;
+      diffHint.hidden = false;
+      diffBtn.hidden = false;
+      diffBtn.textContent = state.diffMode ? '差分ハイライト: ON' : '差分ハイライト: OFF';
+      diffBtn.className = 'btn ' + (state.diffMode ? 'btn-warn-active' : 'btn-outline');
+    } else {
+      diffHint.hidden = true;
+      diffBtn.hidden = true;
+    }
+
+    $('seg-toolbar').hidden = false;
+    const cont = $('segments-container');
+    cont.innerHTML = '';
+
+    if (item.status === 'error') {
+      const errEl = document.createElement('div');
+      errEl.className = 'empty-state';
+      errEl.style.color = 'var(--danger)';
+      errEl.textContent = 'エラー: ' + (item.error || '不明なエラー');
+      cont.appendChild(errEl);
+    } else if (segments.length === 0) {
+      cont.innerHTML = '<div class="empty-state">セグメントがありません（処理中または無音）。</div>';
+    } else {
+      segments.forEach((seg, idx) => {
+        const showDiff = state.diffMode && seg.alt_text;
+        const row = document.createElement('div');
+        row.className = 'seg-row' + (showDiff ? ' diff' : (idx === state.activeSegIdx ? ' active' : ''));
+        row.dataset.idx = String(idx);
+
+        const head = document.createElement('div');
+        head.className = 'seg-head';
+        const seekBtn = document.createElement('button');
+        seekBtn.type = 'button';
+        seekBtn.className = 'seg-seek';
+        seekBtn.textContent = `▶ [${fmtClock(seg.start, true)} → ${fmtClock(seg.end, true)}]`;
+        seekBtn.addEventListener('click', () => {
+          state.activeSegIdx = idx;
+          if (item.audio_file) {
+            audioEl.currentTime = Math.max(0, Number(seg.start) || 0);
+            audioEl.play().catch(() => {});
+          }
+          highlightActiveSeg();
+          drawWaveform();
+        });
+        head.appendChild(seekBtn);
+
+        if (showDiff) {
+          const tag = document.createElement('span');
+          tag.className = 'seg-diff-badge';
+          tag.textContent = seg.diff_note || '差分候補';
+          head.appendChild(tag);
+        }
+        row.appendChild(head);
+
+        const ta = document.createElement('textarea');
+        ta.className = 'seg-textarea';
+        ta.rows = Math.max(2, Math.min(5, Math.ceil((seg.text || '').length / 38)));
+        ta.value = seg.text || '';
+        ta.addEventListener('focus', () => {
+          state.activeSegIdx = idx;
+          highlightActiveSeg();
+        });
+        ta.addEventListener('input', (e) => {
+          seg.text = e.target.value;
+          updateExportPreview();
+          scheduleSaveSegments();
+        });
+        row.appendChild(ta);
+
+        if (showDiff) {
+          const altBox = document.createElement('div');
+          altBox.className = 'seg-alt-box';
+          const txtDiv = document.createElement('div');
+          const strong = document.createElement('strong');
+          strong.style.color = '#92400e';
+          strong.textContent = (seg.alt_model || '別モデル') + ': ';
+          txtDiv.appendChild(strong);
+          const span = document.createElement('span');
+          span.textContent = seg.alt_text;
+          txtDiv.appendChild(span);
+          altBox.appendChild(txtDiv);
+
+          const adopt = document.createElement('button');
+          adopt.type = 'button';
+          adopt.className = 'btn-adopt';
+          adopt.textContent = 'こちらを採用';
+          adopt.addEventListener('click', async () => {
+            seg.text = seg.alt_text;
+            delete seg.alt_text;
+            delete seg.alt_model;
+            delete seg.diff_note;
+            await saveSegmentsNow();
+            renderCenter();
+            loadItems(false);
+            showToast('別モデルの認識結果を採用しました');
+          });
+          altBox.appendChild(adopt);
+          row.appendChild(altBox);
+        }
+
+        cont.appendChild(row);
+      });
+    }
+
+    updateExportPreview();
+    drawWaveform();
+  }
+
+  function highlightActiveSeg() {
+    document.querySelectorAll('#segments-container .seg-row').forEach(row => {
+      const idx = Number(row.dataset.idx);
+      if (!row.classList.contains('diff')) {
+        row.classList.toggle('active', idx === state.activeSegIdx);
+      }
+    });
+  }
+
+  function scheduleSaveSegments() {
+    $('save-state-label').textContent = '未保存の変更あり...';
+    if (state.saveTimer) clearTimeout(state.saveTimer);
+    state.saveTimer = setTimeout(() => { saveSegmentsNow(); }, 800);
+  }
+
+  async function saveSegmentsNow(extraFields = {}) {
+    if (!state.selectedItem) return;
+    if (state.saveTimer) {
+      clearTimeout(state.saveTimer);
+      state.saveTimer = null;
+    }
+    $('save-state-label').textContent = '保存中...';
+    const body = Object.assign({ segments: state.selectedItem.segments || [] }, extraFields);
+    const res = await apiFetch('/api/items/' + encodeURIComponent(state.selectedItem.id) + '/segments', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    if (!res.ok) {
+      $('save-state-label').textContent = '保存失敗';
+      showToast('保存に失敗しました: ' + (await apiError(res)));
+      return;
+    }
+    state.selectedItem = await res.json();
+    $('save-state-label').textContent = '保存済み (' + new Date().toTimeString().slice(0, 8) + ')';
+  }
+
+  function buildExportText(item, fmt) {
+    if (!item) return '';
+    const segs = item.segments || [];
+    if (fmt === 'txt') {
+      return segs.map(s => (s.text || '').trim()).filter(Boolean).join('\n') + '\n';
+    }
+    if (fmt === 'srt') {
+      return segs.filter(s => (s.text || '').trim()).map((s, i) =>
+        `${i + 1}\n${fmtSrtTime(s.start)} --> ${fmtSrtTime(s.end)}\n${s.text.trim()}\n`
+      ).join('\n');
+    }
+    const stem = (item.title || item.id).replace(/\.[^.]+$/, '');
+    const body = segs.filter(s => (s.text || '').trim()).map(s => `- [${fmtClock(s.start)}] ${s.text.trim()}`).join('\n');
+    return `---\ntitle: "${stem}"\ndate: "${item.created_at || ''}"\nmodel: "${item.model || ''}"\ndevice: "${item.device || ''}"\nduration_sec: ${item.duration || 0}\ntags:\n  - mojiokoshi\n---\n\n# ${stem}\n\n${body}\n`;
+  }
+
+  function updateExportPreview() {
+    const item = state.selectedItem;
+    if (!item) return;
+    $('export-textarea').value = buildExportText(item, state.exportFmt);
+    $('dl-export-link').href = `/api/items/${encodeURIComponent(item.id)}/download/${state.exportFmt}`;
+    $('dl-audio-link').href = `/api/items/${encodeURIComponent(item.id)}/download/audio`;
+    $('dl-audio-link').hidden = !item.audio_file;
+  }
+
+  // ---- Upload (Auto 10MB Chunked for >10MB, Direct for <=10MB) ----
+  async function uploadAndTranscribe(file, filenameOverride, folderOverride) {
+    const filename = filenameOverride || file.name || 'recording.webm';
+    const model = $('model-select').value;
+    const language = $('lang-select').value;
+    const device = $('device-select').value;
+    const hotwords = $('hotwords-input').value.trim();
+    const dictPreset = $('dict-preset-select').value;
+    const folder = folderOverride || (window.innerWidth < 1024 ? 'mobile_inbox' : 'meetings');
+
+    const banner = $('live-job-banner');
+    banner.hidden = false;
+    $('job-progress-bar').style.width = '0%';
+    $('job-stage-label').textContent = `${filename} を送信中...`;
+    $('job-elapsed-label').textContent = fmtBytes(file.size);
+    $('job-stream-text').textContent = 'アップロード準備中...';
+
+    try {
+      let resultData;
+      if (file.size <= CHUNK_SIZE) {
+        const form = new FormData();
+        form.append('file', file, filename);
+        form.append('model', model);
+        form.append('language', language);
+        form.append('device', device);
+        form.append('hotwords', hotwords);
+        form.append('folder', folder);
+        form.append('dict_preset', dictPreset);
+        const res = await apiFetch('/api/transcribe', { method: 'POST', body: form });
+        if (!res.ok) throw new Error(await apiError(res));
+        resultData = await res.json();
+      } else {
+        const totalChunks = Math.ceil(file.size / CHUNK_SIZE);
+        const initRes = await apiFetch('/api/upload/init', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            filename,
+            total_size: file.size,
+            total_chunks: totalChunks,
+            model,
+            language,
+            device,
+            hotwords,
+            folder,
+            dict_preset: dictPreset
+          })
+        });
+        if (!initRes.ok) throw new Error(await apiError(initRes));
+        const { upload_id } = await initRes.json();
+
+        for (let idx = 0; idx < totalChunks; idx++) {
+          const start = idx * CHUNK_SIZE;
+          const end = Math.min(file.size, start + CHUNK_SIZE);
+          const slice = file.slice(start, end);
+          const cForm = new FormData();
+          cForm.append('chunk_index', String(idx));
+          cForm.append('file', slice, `chunk_${idx}.part`);
+
+          const pct = Math.round(((idx + 1) / totalChunks) * 100);
+          $('job-stage-label').textContent = `10MBチャンク送信中 (${idx + 1}/${totalChunks})`;
+          $('job-progress-bar').style.width = Math.min(95, pct) + '%';
+          $('job-stream-text').textContent = `upload_id=${upload_id} chunk ${idx + 1}/${totalChunks} (${fmtBytes(end)} / ${fmtBytes(file.size)})`;
+
+          const cRes = await apiFetch(`/api/upload/${encodeURIComponent(upload_id)}/chunk`, {
+            method: 'POST',
+            body: cForm
+          });
+          if (!cRes.ok) throw new Error(await apiError(cRes));
+        }
+
+        $('job-stage-label').textContent = 'チャンク結合・ジョブ開始中...';
+        const compRes = await apiFetch(`/api/upload/${encodeURIComponent(upload_id)}/complete`, { method: 'POST' });
+        if (!compRes.ok) throw new Error(await apiError(compRes));
+        resultData = await compRes.json();
+      }
+
+      await loadItems(false);
+      if (resultData.item_id) {
+        await selectItem(resultData.item_id);
+        if (window.innerWidth < 1024) setMobTab('text');
+      }
+      startJobPolling(resultData.job_id, resultData.item_id);
+    } catch (err) {
+      banner.hidden = true;
+      showToast('アップロード失敗: ' + (err.message || err));
+    }
+  }
+
+  function startJobPolling(jobId, itemId) {
+    if (state.pollTimer) clearTimeout(state.pollTimer);
+    state.activeJobId = jobId;
+    const banner = $('live-job-banner');
+    banner.hidden = false;
+
+    const tick = async () => {
+      try {
+        const res = await apiFetch('/api/jobs/' + encodeURIComponent(jobId), { cache: 'no-store' });
+        if (!res.ok) throw new Error(await apiError(res));
+        const job = await res.json();
+        const pct = Math.max(0, Math.min(100, Number(job.progress) || 0));
+        $('job-stage-label').textContent = `${statusLabel(job.status)}: ${job.model || ''}`;
+        $('job-elapsed-label').textContent = `${pct.toFixed(1)}% / 経過 ${(Number(job.elapsed) || 0).toFixed(1)}秒`;
+        $('job-progress-bar').style.width = pct.toFixed(1) + '%';
+        $('job-stream-text').textContent = job.last_text || '処理中...';
+
+        if (job.status === 'done') {
+          state.activeJobId = null;
+          setTimeout(() => { banner.hidden = true; }, 1200);
+          showToast('文字起こしが完了しました');
+          await loadItems(false);
+          if (itemId) await selectItem(itemId);
+          return;
+        }
+        if (job.status === 'error') {
+          state.activeJobId = null;
+          banner.hidden = true;
+          showToast('文字起こしエラー: ' + (job.error || '失敗'));
+          await loadItems(false);
+          if (itemId) await selectItem(itemId);
+          return;
+        }
+        state.pollTimer = setTimeout(tick, 700);
+      } catch (err) {
+        state.activeJobId = null;
+        banner.hidden = true;
+        showToast('進捗取得エラー: ' + (err.message || err));
+      }
+    };
+    tick();
+  }
+
+  // ---- Real Browser Opus 32kbps Recorder ----
+  function initMeterBars() {
+    const wrap = $('rec-meter-bars');
+    wrap.innerHTML = '';
+    for (let i = 0; i < 20; i++) {
+      const b = document.createElement('div');
+      b.className = 'meter-bar';
+      wrap.appendChild(b);
+    }
+  }
+
+  function pickOpusMimeType() {
+    if (!window.MediaRecorder) return '';
+    const candidates = ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/webm'];
+    return candidates.find(t => MediaRecorder.isTypeSupported(t)) || '';
+  }
+
+  function startLevelMeter(stream) {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = new Ctx();
+      const src = ctx.createMediaStreamSource(stream);
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 64;
+      src.connect(analyser);
+      state.recorder.audioCtx = ctx;
+      state.recorder.analyser = analyser;
+
+      const buf = new Uint8Array(analyser.frequencyBinCount);
+      const bars = document.querySelectorAll('#rec-meter-bars .meter-bar');
+      const loop = () => {
+        if (!state.recorder.active) return;
+        analyser.getByteFrequencyData(buf);
+        bars.forEach((bar, idx) => {
+          const val = buf[idx % buf.length] || 0;
+          const pct = Math.max(15, Math.min(100, Math.round((val / 255) * 100)));
+          bar.style.height = pct + '%';
+          bar.style.backgroundColor = pct > 75 ? '#b42318' : '#3d6b61';
+        });
+        state.recorder.rafId = requestAnimationFrame(loop);
+      };
+      loop();
+    } catch (_) {}
+  }
+
+  function stopLevelMeter() {
+    if (state.recorder.rafId) cancelAnimationFrame(state.recorder.rafId);
+    state.recorder.rafId = null;
+    if (state.recorder.audioCtx) {
+      state.recorder.audioCtx.close().catch(() => {});
+      state.recorder.audioCtx = null;
+    }
+    document.querySelectorAll('#rec-meter-bars .meter-bar').forEach(b => {
+      b.style.height = '18%';
+      b.style.backgroundColor = '#cbd5d0';
+    });
+  }
+
+  async function toggleRecording() {
+    if (state.recorder.active) {
+      if (state.recorder.mediaRecorder && state.recorder.mediaRecorder.state !== 'inactive') {
+        state.recorder.mediaRecorder.stop();
+      }
+      return;
+    }
+
+    if (!navigator.mediaDevices) {
+      showToast('このブラウザ環境では録音が利用できません（HTTPSまたはlocalhostが必要です）');
+      return;
+    }
+
+    try {
+      let stream;
+      if (state.recorder.source === 'loopback') {
+        const displayStream = await navigator.mediaDevices.getDisplayMedia({ audio: true, video: true });
+        const audioTracks = displayStream.getAudioTracks();
+        if (audioTracks.length === 0) {
+          displayStream.getTracks().forEach(t => t.stop());
+          showToast('PC内部音の音声トラックが共有されませんでした（「音声を共有」をONにしてください）');
+          return;
+        }
+        // 映像トラックは録音に不要なので停止
+        displayStream.getVideoTracks().forEach(t => t.stop());
+        stream = new MediaStream(audioTracks);
+      } else {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      }
+
+      const mimeType = pickOpusMimeType();
+      const opts = { audioBitsPerSecond: 32000 };
+      if (mimeType) opts.mimeType = mimeType;
+      const mr = new MediaRecorder(stream, opts);
+
+      state.recorder.stream = stream;
+      state.recorder.mediaRecorder = mr;
+      state.recorder.chunks = [];
+      state.recorder.sec = 0;
+      state.recorder.active = true;
+
+      mr.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) state.recorder.chunks.push(ev.data);
+      };
+      mr.onstop = async () => {
+        clearInterval(state.recorder.timerId);
+        state.recorder.active = false;
+        stopLevelMeter();
+        stream.getTracks().forEach(t => t.stop());
+        $('rec-btn-label').textContent = '録音を開始 (Opus 32kbps)';
+        $('rec-timer').textContent = '00:00';
+
+        const blobType = mimeType || 'audio/webm';
+        const ext = blobType.includes('ogg') ? '.ogg' : '.webm';
+        const blob = new Blob(state.recorder.chunks, { type: blobType });
+        if (blob.size < 100) {
+          showToast('録音データが短すぎます');
+          return;
+        }
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+        const tag = state.recorder.source === 'loopback' ? 'pc_audio' : (window.innerWidth < 1024 ? 'mobile_rec' : 'mic_rec');
+        const filename = `rec_${stamp}_${tag}${ext}`;
+        const folder = window.innerWidth < 1024 ? 'mobile_inbox' : 'meetings';
+        showToast(`録音完了 (${fmtBytes(blob.size)}) — 文字起こしを開始します`);
+        await uploadAndTranscribe(blob, filename, folder);
+      };
+
+      mr.start(1000);
+      $('rec-btn-label').textContent = '録音を停止して文字起こしへ';
+      startLevelMeter(stream);
+      state.recorder.timerId = setInterval(() => {
+        state.recorder.sec += 1;
+        $('rec-timer').textContent = fmtClock(state.recorder.sec);
+      }, 1000);
+    } catch (err) {
+      showToast('録音を開始できませんでした: ' + (err.message || err));
+    }
+  }
+
+  // ---- Watch Inbox ----
+  async function loadWatchStatus() {
+    try {
+      const res = await apiFetch('/api/watch/status', { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      state.watchActive = !!data.enabled;
+      renderWatchUI();
+    } catch (_) {}
+  }
+
+  function renderWatchUI() {
+    const btn = $('watch-toggle-btn');
+    btn.textContent = state.watchActive ? '稼働中' : '停止中';
+    btn.className = 'toggle-pill ' + (state.watchActive ? 'on' : 'off');
+  }
+
+  // ---- Event Bindings ----
+  function bindEvents() {
+    // Search with debounce
+    let searchTimer = null;
+    $('search-input').addEventListener('input', (e) => {
+      state.search = e.target.value;
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => loadItems(false), 250);
+    });
+
+    // Folders
+    document.querySelectorAll('.folder-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.folder = btn.getAttribute('data-folder');
+        document.querySelectorAll('.folder-btn').forEach(b => b.classList.toggle('active', b === btn));
+        loadItems(false);
+      });
+    });
+
+    // Dropzone
+    const dz = $('dropzone');
+    const fi = $('file-input');
+    dz.addEventListener('click', () => fi.click());
+    dz.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fi.click(); }
+    });
+    fi.addEventListener('change', () => {
+      const f = fi.files && fi.files[0];
+      if (f) uploadAndTranscribe(f);
+      fi.value = '';
+    });
+    dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('dragover'); });
+    dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+    dz.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dz.classList.remove('dragover');
+      const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f) uploadAndTranscribe(f);
+    });
+
+    // Watch toggle
+    $('watch-toggle-btn').addEventListener('click', async () => {
+      const res = await apiFetch('/api/watch/toggle', { method: 'POST' });
+      if (!res.ok) {
+        showToast('監視フォルダの切替に失敗しました');
+        return;
+      }
+      const data = await res.json();
+      state.watchActive = !!data.enabled;
+      renderWatchUI();
+      showToast(state.watchActive ? 'watch_inbox/ の自動監視を有効化しました' : '自動監視を停止しました');
+    });
+
+    // Audio player events
+    $('play-btn').addEventListener('click', () => {
+      if (audioEl.paused) {
+        audioEl.play().catch(() => showToast('音声を再生できませんでした'));
+      } else {
+        audioEl.pause();
+      }
+    });
+    audioEl.addEventListener('play', () => { $('play-btn').textContent = '❚❚'; });
+    audioEl.addEventListener('pause', () => { $('play-btn').textContent = '▶'; });
+    audioEl.addEventListener('ended', () => { $('play-btn').textContent = '▶'; drawWaveform(); });
+    audioEl.addEventListener('loadedmetadata', () => {
+      const dur = Number(audioEl.duration) || Number(state.selectedItem && state.selectedItem.duration) || 0;
+      $('time-readout').textContent = `${fmtClock(audioEl.currentTime, true)} / ${fmtClock(dur, true)}`;
+      drawWaveform();
+    });
+    audioEl.addEventListener('timeupdate', () => {
+      const item = state.selectedItem;
+      const dur = Number(audioEl.duration) || Number(item && item.duration) || 0;
+      $('time-readout').textContent = `${fmtClock(audioEl.currentTime, true)} / ${fmtClock(dur, true)}`;
+      if (item && item.segments) {
+        const idx = item.segments.findIndex(s => audioEl.currentTime >= s.start && audioEl.currentTime < s.end);
+        if (idx !== -1 && idx !== state.activeSegIdx) {
+          state.activeSegIdx = idx;
+          highlightActiveSeg();
+        }
+      }
+      drawWaveform();
+    });
+
+    document.querySelectorAll('.speed-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const spd = Number(btn.getAttribute('data-speed')) || 1;
+        audioEl.playbackRate = spd;
+        document.querySelectorAll('.speed-btn').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    $('waveform-canvas').addEventListener('click', (e) => {
+      const item = state.selectedItem;
+      if (!item || !item.audio_file) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
+      const dur = Number(audioEl.duration) || Number(item.duration) || 0;
+      if (dur > 0) {
+        audioEl.currentTime = ratio * dur;
+        drawWaveform();
+      }
+    });
+
+    // Folder change on selected item
+    $('active-folder-select').addEventListener('change', async (e) => {
+      if (!state.selectedItem) return;
+      await saveSegmentsNow({ folder: e.target.value });
+      await loadItems(false);
+      showToast('フォルダ分類を更新しました');
+    });
+
+    // Save segments button
+    $('save-segments-btn').addEventListener('click', () => saveSegmentsNow());
+
+    // Diff highlight toggle
+    $('diff-highlight-btn').addEventListener('click', () => {
+      state.diffMode = !state.diffMode;
+      renderCenter();
+    });
+
+    // 2-Model Compare
+    $('compare-btn').addEventListener('click', async () => {
+      const item = state.selectedItem;
+      if (!item) return;
+      const selectedModel = $('model-select').value;
+      const altModel = (selectedModel && selectedModel !== item.model)
+        ? selectedModel
+        : (item.model === 'haas-ja-v1.5' ? 'cohere-transcribe-2.0' : 'haas-ja-v1.5');
+      const btn = $('compare-btn');
+      btn.disabled = true;
+      btn.textContent = '照合実行中...';
+      showToast(`${altModel} で2モデル照合を実行しています...`);
+      try {
+        const res = await apiFetch(`/api/items/${encodeURIComponent(item.id)}/compare`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ alt_model: altModel, device: $('device-select').value })
+        });
+        if (!res.ok) throw new Error(await apiError(res));
+        const data = await res.json();
+        state.selectedItem = data.item;
+        state.diffMode = true;
+        renderCenter();
+        loadItems(false);
+        showToast(`照合完了: 差分候補 ${data.diff_count}件 (${altModel})`);
+      } catch (err) {
+        showToast('照合失敗: ' + (err.message || err));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '2モデル照合';
+      }
+    });
+
+    // Delete item
+    $('delete-item-btn').addEventListener('click', async () => {
+      const item = state.selectedItem;
+      if (!item) return;
+      if (!window.confirm(`「${item.title || item.id}」を削除しますか？音声と文字起こし結果がすべて削除されます。`)) return;
+      const res = await apiFetch(`/api/items/${encodeURIComponent(item.id)}`, { method: 'DELETE' });
+      if (!res.ok) {
+        showToast('削除失敗: ' + (await apiError(res)));
+        return;
+      }
+      state.selectedId = null;
+      state.selectedItem = null;
+      audioEl.pause();
+      audioEl.removeAttribute('src');
+      await loadItems(true);
+      if (!state.selectedItem) renderCenter();
+      showToast('アイテムを削除しました');
+    });
+
+    // Export Drawer
+    $('export-open-btn').addEventListener('click', () => {
+      const d = $('export-drawer');
+      d.hidden = !d.hidden;
+      if (!d.hidden) updateExportPreview();
+    });
+    $('close-export-btn').addEventListener('click', () => { $('export-drawer').hidden = true; });
+    document.querySelectorAll('.fmt-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.exportFmt = btn.getAttribute('data-fmt');
+        document.querySelectorAll('.fmt-btn').forEach(b => {
+          b.className = 'btn fmt-btn ' + (b === btn ? 'btn-sage' : 'btn-outline');
+        });
+        updateExportPreview();
+      });
+    });
+    $('copy-export-btn').addEventListener('click', async () => {
+      const text = $('export-textarea').value;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('クリップボードにコピーしました');
+      } catch (_) {
+        $('export-textarea').select();
+        document.execCommand('copy');
+        showToast('コピーしました');
+      }
+    });
+
+    // Recorder
+    document.querySelectorAll('.recsrc-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.recorder.source = btn.getAttribute('data-recsrc');
+        document.querySelectorAll('.recsrc-btn').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+    $('rec-toggle-btn').addEventListener('click', toggleRecording);
+
+    // Model & Dict
+    $('model-select').addEventListener('change', renderModelMetrics);
+    document.querySelectorAll('.qmodel-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        $('model-select').value = btn.getAttribute('data-quickmodel');
+        renderModelMetrics();
+      });
+    });
+    $('dict-preset-select').addEventListener('change', (e) => {
+      $('hotwords-input').value = DICT_HOTWORDS[e.target.value] || '';
+    });
+
+    // Retranscribe
+    $('retranscribe-btn').addEventListener('click', async () => {
+      const item = state.selectedItem;
+      if (!item) return;
+      const res = await apiFetch(`/api/items/${encodeURIComponent(item.id)}/retranscribe`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: $('model-select').value,
+          language: $('lang-select').value,
+          device: $('device-select').value,
+          hotwords: $('hotwords-input').value.trim(),
+          dict_preset: $('dict-preset-select').value
+        })
+      });
+      if (!res.ok) {
+        showToast('再実行開始に失敗: ' + (await apiError(res)));
+        return;
+      }
+      const data = await res.json();
+      if (window.innerWidth < 1024) setMobTab('text');
+      startJobPolling(data.job_id, item.id);
+    });
+
+    // Mobile Bottom Nav
+    document.querySelectorAll('.mob-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => setMobTab(btn.getAttribute('data-mobtab')));
+    });
+
+    window.addEventListener('resize', drawWaveform);
+  }
+
+  initMeterBars();
+  bindEvents();
+  loadModels();
+  loadItems(true);
+  loadWatchStatus();
+})();
+</script>
+</body>
+</html>

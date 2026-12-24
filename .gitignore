@@ -1,0 +1,33 @@
+# 録音・動画
+*.wav
+*.mp3
+*.m4a
+*.aac
+*.flac
+*.ogg
+*.opus
+*.wma
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.avi
+
+# 入力と結果
+input/
+output/
+*.srt
+*.vtt
+
+# モデル・環境・秘密情報
+models/
+.venv/
+__pycache__/
+*.egg-info/
+.env
+*.log
+
+# ローカル運用・内部資料
+AGENTS.md
+CLAUDE.md
+reports/

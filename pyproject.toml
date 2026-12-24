@@ -1,0 +1,35 @@
+[project]
+name = "mojiokoshi"
+version = "0.2.0"
+description = "音声・動画ファイルを手元のPCだけで文字起こしするローカルアプリ"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "faster-whisper>=1.1.0",
+    "av>=12,<17",
+    "fastapi>=0.115.0",
+    "uvicorn>=0.32.0",
+    "python-multipart>=0.0.12",
+]
+
+[project.optional-dependencies]
+extra-models = [
+    "torch",
+    "transformers",
+    "safetensors",
+    "chibi-asr @ git+https://github.com/simulacra-inc/chibi-asr@ffea6f060baf21cece69856dc71b097e37b2c7b0",
+]
+
+[project.scripts]
+mojiokoshi = "mojiokoshi.transcriber:main"
+mojiokoshi-web = "mojiokoshi.server:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["mojiokoshi*"]
+
+[tool.setuptools.package-data]
+mojiokoshi = ["static/*"]
